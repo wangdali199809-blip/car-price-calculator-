@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>汽车落地价计算器</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #059669;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    header h1 { font-size: 1.75rem; margin-bottom: 6px; }
+    header p { color: var(--muted); font-size: 0.92rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border);
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--primary);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .summary-box {
+      background: #eff6ff;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .summary-box.loan {
+      background: #ecfdf5;
+    }
+    .summary-title { font-size: 0.9rem; color: var(--muted); }
+    .summary-value { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+    .summary-box.loan .summary-value { color: var(--accent); }
+    .detail-list {
+      list-style: none;
+      font-size: 0.92rem;
+    }
+    .detail-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .detail-list li:last-child { border-bottom: none; }
+    .note {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>汽车落地价计算器</h1>
+      <p>支持购置税、保险、优惠补贴预估及全款 / 分期方案对比</p>
+    </header>
+
+    <div class="grid">
+      <!-- 左侧输入区 -->
+      <div class="card">
+        <h2>车辆与费用参数</h2>
+        <div class="row">
+          <div class="form-group">
+            <label>官方指导价 (元)</label>
+            <input type="number" id="guidePrice" value="150000" min="0" step="1000" />
+          </div>
+          <div class="form-group">
+            <label>终端优惠 (元)</label>
+            <input type="number" id="discount" value="15000" min="0" step="1000" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label>能源类型 (购置税规则)</label>
+            <select id="energyType">
+              <option value="fuel">燃油车 (约裸车价÷1.13×10%)</option>
+              <option value="ev_half">新能源 (减半征收预估)</option>
+              <option value="ev_free">新能源 (免征购置税)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>置换/地方补贴 (元)</label>
+            <input type="number" id="subsidy" value="0" min="0" step="500" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label>交强险 + 车船税 (元)</label>
+            <input type="number" id="compulsoryIns" value="1310" min="0" step="50" />
+          </div>
+          <div class="form-group">
+            <label>商业险预估 (元)</label>
+            <input type="number" id="commercialIns" value="4500" min="0" step="100" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label>上牌费/代办费 (元)</label>
+            <input type="number" id="plateFee" value="500" min="0" step="100" />
+          </div>
+          <div class="form-group">
+            <label>其他杂费/服务费 (元)</label>
+            <input type="number" id="otherFee" value="0" min="0" step="100" />
+          </div>
+        </div>
+
+        <h2 style="margin-top: 20px;">分期贷款参数</h2>
+        <div class="row">
+          <div class="form-group">
+            <label>首付比例 (%)</label>
+            <input type="number" id="downRate" value="30" min="0" max="100" step="5" />
+          </div>
+          <div class="form-group">
+            <label>贷款期数 (月)</label>
+            <select id="loanMonths">
+              <option value="12">12 期 (1年)</option>
+              <option value="24">24 期 (2年)</option>
+              <option value="36" selected>36 期 (3年)</option>
+              <option value="60">60 期 (5年)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="form-group">
+            <label>年化利率 APR (%)</label>
+            <input type="number" id="annualRate" value="3.8" min="0" max="30" step="0.1" />
+          </div>
+          <div class="form-group">
+            <label>金融服务费 (元)</label>
+            <input type="number" id="loanFee" value="0" min="0" step="500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧结果区 -->
+      <div class="card">
+        <h2>费用明细与方案对比</h2>
+
+        <div class="summary-box">
+          <div>
+            <div class="summary-title">全款落地总价</div>
+            <div style="font-size: 0.8rem; color: var(--muted);">裸车 + 税费 + 保险 + 杂费 - 补贴</div>
+          </div>
+          <div class="summary-value" id="fullTotal">¥0</div>
+        </div>
+
+        <div class="summary-box loan">
+          <div>
+            <div class="summary-title">分期落地总价 (含利息)</div>
+            <div style="font-size: 0.8rem; color: var(--muted);">比全款多出 <span id="diffTotal">¥0</span></div>
+          </div>
+          <div class="summary-value" id="loanTotal">¥0</div>
+        </div>
+
+        <ul class="detail-list">
+          <li><span>裸车成交价</span><strong id="barePrice">¥0</strong></li>
+          <li><span>购置税 (估算)</span><strong id="purchaseTax">¥0</strong></li>
+          <li><span>保险合计 (交强+车船+商业)</span><strong id="totalIns">¥0</strong></li>
+          <li><span>上牌及杂费</span><strong id="totalMisc">¥0</strong></li>
+          <li><span>补贴扣减</span><strong id="showSubsidy">-¥0</strong></li>
+        </ul>
+
+        <hr style="border: none; border-top: 1px solid var(--border); margin: 14px 0;" />
+
+        <ul class="detail-list">
+          <li><span>分期首付金额 (不含税险)</span><strong id="downPayment">¥0</strong></li>
+          <li><span>贷款本金</span><strong id="loanPrincipal">¥0</strong></li>
+          <li><span>预估月供 (等额本息)</span><strong id="monthlyPayment">¥0</strong></li>
+          <li><span>总利息支出</span><strong id="totalInterest">¥0</strong></li>
+        </ul>
+
+        <p class="note">
+          * 提示：以上结果均为估算值，实际购置税、保费及贷款利率以各地车管所、保险公司及金融机构实际合同为准。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => "¥" + Math.round(n).toLocaleString("zh-CN");
+
+    function calculate() {
+      const guidePrice = Number($("guidePrice").value) || 0;
+      const discount = Number($("discount").value) || 0;
+      const energyType = $("energyType").value;
+      const subsidy = Number($("subsidy").value) || 0;
+      const compulsoryIns = Number($("compulsoryIns").value) || 0;
+      const commercialIns = Number($("commercialIns").value) || 0;
+      const plateFee = Number($("plateFee").value) || 0;
+      const otherFee = Number($("otherFee").value) || 0;
+
+      const downRate = (Number($("downRate").value) || 0) / 100;
+      const loanMonths = Number($("loanMonths").value) || 36;
+      const annualRate = (Number($("annualRate").value) || 0) / 100;
+      const loanFee = Number($("loanFee").value) || 0;
+
+      // 裸车成交价
+      const barePrice = Math.max(0, guidePrice - discount);
+
+      // 购置税估算
+      let purchaseTax = 0;
+      if (energyType === "fuel") {
+        purchaseTax = (barePrice / 1.13) * 0.10;
+      } else if (energyType === "ev_half") {
+        purchaseTax = Math.min((barePrice / 1.13) * 0.05, 15000);
+      }
+
+      const totalIns = compulsoryIns + commercialIns;
+      const totalMisc = plateFee + otherFee;
+      const fullTotal = barePrice + purchaseTax + totalIns + totalMisc - subsidy;
+
+      // 分期计算 (等额本息)
+      const downPayment = barePrice * downRate;
+      const loanPrincipal = Math.max(0, barePrice - downPayment);
+      const monthlyRate = annualRate / 12;
+
+      let monthlyPayment = 0;
+      if (loanPrincipal > 0) {
+        if (monthlyRate === 0) {
+          monthlyPayment = loanPrincipal / loanMonths;
+        } else {
+          const factor = Math.pow(1 + monthlyRate, loanMonths);
+          monthlyPayment = loanPrincipal * (monthlyRate * factor) / (factor - 1);
+        }
+      }
+
+      const totalRepay = monthlyPayment * loanMonths;
+      const totalInterest = Math.max(0, totalRepay - loanPrincipal);
+      const loanTotal = fullTotal + totalInterest + loanFee;
+
+      // 渲染
+      $("barePrice").textContent = fmt(barePrice);
+      $("purchaseTax").textContent = fmt(purchaseTax);
+      $("totalIns").textContent = fmt(totalIns);
+      $("totalMisc").textContent = fmt(totalMisc);
+      $("showSubsidy").textContent = "-" + fmt(subsidy);
+
+      $("fullTotal").textContent = fmt(fullTotal);
+      $("loanTotal").textContent = fmt(loanTotal);
+      $("diffTotal").textContent = fmt(totalInterest + loanFee);
+
+      $("downPayment").textContent = fmt(downPayment);
+      $("loanPrincipal").textContent = fmt(loanPrincipal);
+      $("monthlyPayment").textContent = fmt(monthlyPayment);
+      $("totalInterest").textContent = fmt(totalInterest);
+    }
+
+    document.querySelectorAll("input, select").forEach((el) => {
+      el.addEventListener("input", calculate);
+      el.addEventListener("change", calculate);
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
